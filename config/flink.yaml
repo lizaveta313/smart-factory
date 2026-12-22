@@ -1,0 +1,18 @@
+jobmanager.rpc.address: jobmanager
+jobmanager.bind-host: 0.0.0.0
+rest.address: jobmanager
+rest.bind-address: 0.0.0.0
+rest.port: 8081
+metrics.fetcher.update-interval: 1 s
+blob.server.port: 6124
+taskmanager.bind-host: 0.0.0.0
+python.executable: /opt/flink-python/bin/python
+python.client.executable: /opt/flink-python/bin/python
+python.execution-mode: process
+state.backend.type: hashmap
+execution.checkpointing.storage: filesystem
+execution.checkpointing.data-inline-threshold: 0b
+execution.checkpointing.mode: EXACTLY_ONCE
+execution.checkpointing.max-concurrent-checkpoints: 1
+execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+execution.checkpointing.unaligned.enabled: false

@@ -1,0 +1,69 @@
+{
+  "devices": 60,
+  "seed": 42,
+  "anomaly_probability": 0.01,
+  "input_retention_bytes_per_partition": 1073741824,
+  "dlq_retention_bytes_per_partition": 25769803776,
+  "deadline_seconds": 120,
+  "limits": {
+    "kafka": [
+      1,
+      1024
+    ],
+    "postgres": [
+      1.5,
+      1024
+    ]
+  },
+  "diagnostic_max_exposure_seconds": 1200,
+  "scenarios": [
+    {
+      "name": "smoke",
+      "main_records": 1200,
+      "reject_every": 5,
+      "dlq_passes": 2,
+      "confirming_scans": 1,
+      "supplemental_rejected": 0
+    },
+    {
+      "name": "A",
+      "main_records": 250000,
+      "reject_every": 5,
+      "dlq_passes": 1,
+      "confirming_scans": 1,
+      "supplemental_rejected": 0
+    },
+    {
+      "name": "B",
+      "main_records": 1000000,
+      "reject_every": 1,
+      "dlq_passes": 4,
+      "confirming_scans": 1,
+      "supplemental_rejected": 0
+    },
+    {
+      "name": "C",
+      "main_records": 2400000,
+      "reject_every": 5,
+      "dlq_passes": 1,
+      "confirming_scans": 1,
+      "supplemental_rejected": 0
+    },
+    {
+      "name": "D",
+      "main_records": 2400000,
+      "reject_every": 1,
+      "dlq_passes": 4,
+      "confirming_scans": 2,
+      "supplemental_rejected": 792
+    },
+    {
+      "name": "E",
+      "main_records": 2400000,
+      "reject_every": 0,
+      "dlq_passes": 1,
+      "confirming_scans": 2,
+      "supplemental_rejected": 0
+    }
+  ]
+}

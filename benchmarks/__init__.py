@@ -1,0 +1,1 @@
+"""Isolated Smart Factory benchmark."""

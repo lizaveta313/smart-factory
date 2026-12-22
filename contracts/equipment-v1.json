@@ -1,0 +1,35 @@
+{
+  "profile_version": 1,
+  "profiles": [
+    {
+      "device_type": "electric_motor",
+      "id_prefix": "motor",
+      "display_name": "Electric Motor",
+      "sensors": {"temperature_c": [35, 80], "vibration_mm_s": [0.5, 4.5], "power_kw": [3, 12]}
+    },
+    {
+      "device_type": "hydraulic_pump",
+      "id_prefix": "pump",
+      "display_name": "Hydraulic Pump",
+      "sensors": {"temperature_c": [30, 65], "vibration_mm_s": [0.5, 6], "pressure_bar": [80, 150], "power_kw": [5, 25]}
+    },
+    {
+      "device_type": "compressor",
+      "id_prefix": "compressor",
+      "display_name": "Compressor",
+      "sensors": {"temperature_c": [35, 95], "vibration_mm_s": [1, 8], "pressure_bar": [6, 10], "power_kw": [8, 30]}
+    },
+    {
+      "device_type": "conveyor",
+      "id_prefix": "conveyor",
+      "display_name": "Conveyor",
+      "sensors": {"temperature_c": [20, 55], "vibration_mm_s": [0.2, 3.5], "power_kw": [1, 8]}
+    },
+    {
+      "device_type": "industrial_cooling_system",
+      "id_prefix": "cooling",
+      "display_name": "Industrial Cooling System",
+      "sensors": {"temperature_c": [2, 12], "pressure_bar": [1.5, 4], "humidity_pct": [35, 70], "power_kw": [4, 18]}
+    }
+  ]
+}

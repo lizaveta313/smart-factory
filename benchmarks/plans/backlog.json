@@ -1,0 +1,63 @@
+{
+  "backlog": {
+    "rungs": [
+      {
+        "parallelism": 2,
+        "logical_eps": 500,
+        "warmup_seconds": 10,
+        "measurement_seconds": 10,
+        "main_records": 10000,
+        "label": "B0"
+      },
+      {
+        "parallelism": 1,
+        "logical_eps": 1000,
+        "warmup_seconds": 20,
+        "measurement_seconds": 80,
+        "main_records": 100000,
+        "label": "B1"
+      },
+      {
+        "parallelism": 2,
+        "logical_eps": 1000,
+        "warmup_seconds": 20,
+        "measurement_seconds": 80,
+        "main_records": 100000,
+        "label": "B2"
+      },
+      {
+        "parallelism": 4,
+        "logical_eps": 1000,
+        "warmup_seconds": 20,
+        "measurement_seconds": 80,
+        "main_records": 100000,
+        "label": "B3"
+      },
+      {
+        "parallelism": 4,
+        "logical_eps": 1000,
+        "warmup_seconds": 60,
+        "measurement_seconds": 240,
+        "main_records": 300000,
+        "label": "B4"
+      },
+      {
+        "parallelism": 4,
+        "logical_eps": 1000,
+        "warmup_seconds": 200,
+        "measurement_seconds": 800,
+        "main_records": 1000000,
+        "label": "B5"
+      }
+    ],
+    "drain_timeout_seconds": 115,
+    "max_main_processing_seconds": 480,
+    "prep_budget_seconds": 180,
+    "tail_policy": "one separate tail record per partition after the main fence is checkpoint covered; +65 event-time seconds",
+    "confirmation_rule": "100k comparisons are separate same workload; larger rungs after qualifying lower rungs",
+    "dominant_throughput_denominator": "monotonic invocation of production submission through drained checkpoint and API ready",
+    "interval_policy": "same epoch and inside logical offset cohorts by monotonic lower bounds, or null",
+    "simulator_during_flink": false,
+    "warm_intervals_minimum": 5
+  }
+}

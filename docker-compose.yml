@@ -1,0 +1,304 @@
+name: smart-factory
+
+x-flink: &flink
+  image: ${COMPOSE_PROJECT_NAME:-smart-factory}-flink:1.20.6
+  platform: ${FLINK_PLATFORM:-}
+  init: true
+  stop_grace_period: 30s
+  networks: [factory]
+  volumes:
+    - flink-state:/var/lib/flink
+
+x-producer-image: &producer-image
+  image: ${COMPOSE_PROJECT_NAME:-smart-factory}-producer:latest
+  build:
+    context: .
+    dockerfile: producer/Dockerfile
+  init: true
+  networks: [factory]
+
+x-postgres-connection: &postgres-connection
+  POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-smart_factory}
+  POSTGRES_WRITER_USER: ${POSTGRES_WRITER_USER:-}
+  POSTGRES_WRITER_PASSWORD: ${POSTGRES_WRITER_PASSWORD:-}
+  JDBC_CONNECT_TIMEOUT_SECONDS: ${JDBC_CONNECT_TIMEOUT_SECONDS:-3}
+
+x-database: &database
+  image: ${COMPOSE_PROJECT_NAME:-smart-factory}-database:3.11.18
+  build:
+    context: .
+    dockerfile: database/Dockerfile
+  profiles: [persistence]
+  init: true
+  networks: [factory]
+  environment: &database-env
+    <<: *postgres-connection
+    POSTGRES_USER: ${POSTGRES_USER:-smart_factory}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    DEVICE_COUNT: ${DEVICE_COUNT-20}
+    POSTGRES_WINDOW_RETENTION_DAYS: ${POSTGRES_WINDOW_RETENTION_DAYS:-7}
+    POSTGRES_ANOMALY_RETENTION_DAYS: ${POSTGRES_ANOMALY_RETENTION_DAYS:-30}
+    POSTGRES_RETENTION_BATCH_SIZE: ${POSTGRES_RETENTION_BATCH_SIZE:-1000}
+    POSTGRES_RETENTION_MAX_BATCHES: ${POSTGRES_RETENTION_MAX_BATCHES:-50}
+    POSTGRES_RETENTION_INTERVAL_SECONDS: ${POSTGRES_RETENTION_INTERVAL_SECONDS:-3600}
+
+x-flink-env: &flink-env
+  FLINK_PARALLELISM: ${FLINK_PARALLELISM:-2}
+  FLINK_TASK_SLOTS: ${FLINK_TASK_SLOTS:-2}
+  FLINK_JM_MEMORY: ${FLINK_JM_MEMORY:-1024m}
+  FLINK_TM_MEMORY: ${FLINK_TM_MEMORY:-1728m}
+  FLINK_MAX_PARALLELISM: ${FLINK_MAX_PARALLELISM-128}
+  FLINK_KAFKA_GROUP_ID: ${FLINK_KAFKA_GROUP_ID-smart-factory-streaming-v1}
+  FLINK_OUT_OF_ORDER_MS: ${FLINK_OUT_OF_ORDER_MS-5000}
+  FLINK_WATERMARK_INTERVAL_MS: ${FLINK_WATERMARK_INTERVAL_MS-200}
+  FLINK_IDLE_TIMEOUT_MS: ${FLINK_IDLE_TIMEOUT_MS-15000}
+  FLINK_CHECKPOINT_INTERVAL_MS:
+  FLINK_CHECKPOINT_TIMEOUT_MS:
+  FLINK_CHECKPOINT_MIN_PAUSE_MS:
+  FLINK_CHECKPOINT_RETAINED_COUNT:
+  FLINK_TOLERABLE_CHECKPOINT_FAILURES:
+  FLINK_CHECKPOINT_DIR:
+  FLINK_SAVEPOINT_DIR:
+  FLINK_RESTART_ATTEMPTS:
+  FLINK_RESTART_DELAY_MS:
+  FLINK_DEDUP_TTL_MS: ${FLINK_DEDUP_TTL_MS-120000}
+  DEVICE_COUNT: ${DEVICE_COUNT-20}
+  KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS-kafka:9092}
+  KAFKA_TOPIC: ${KAFKA_TOPIC-sensor-events}
+  KAFKA_REJECTED_TOPIC: ${KAFKA_REJECTED_TOPIC-sensor-events-rejected}
+
+x-simulator: &simulator
+  <<: *producer-image
+  stop_grace_period: 50s
+  environment:
+    DEVICE_COUNT: ${DEVICE_COUNT-20}
+    EVENTS_PER_SECOND: ${EVENTS_PER_SECOND-100}
+    ANOMALY_PROBABILITY: ${ANOMALY_PROBABILITY-0.01}
+    RANDOM_SEED: ${RANDOM_SEED-}
+    RUN_ID: ${RUN_ID-}
+    START_TIME_UTC: ${START_TIME_UTC-}
+    LATE_EVENT_PROBABILITY: ${LATE_EVENT_PROBABILITY-0.02}
+    LATE_DELAY_MIN_MS: ${LATE_DELAY_MIN_MS-1000}
+    LATE_DELAY_MAX_MS: ${LATE_DELAY_MAX_MS-12000}
+    LATE_QUEUE_CAPACITY: ${LATE_QUEUE_CAPACITY-4096}
+    KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS-kafka:9092}
+    KAFKA_TOPIC: ${KAFKA_TOPIC-sensor-events}
+    KAFKA_CLIENT_ID: ${KAFKA_CLIENT_ID-smart-factory-simulator}
+    KAFKA_LINGER_MS: ${KAFKA_LINGER_MS-10}
+    KAFKA_MESSAGE_TIMEOUT_MS: ${KAFKA_MESSAGE_TIMEOUT_MS-5000}
+    KAFKA_QUEUE_MAX_MESSAGES: ${KAFKA_QUEUE_MAX_MESSAGES-4096}
+    KAFKA_QUEUE_MAX_KBYTES: ${KAFKA_QUEUE_MAX_KBYTES-4096}
+    KAFKA_FLUSH_TIMEOUT_SECONDS: ${KAFKA_FLUSH_TIMEOUT_SECONDS-6}
+
+services:
+  kafka:
+    image: docker.io/apache/kafka:3.9.2@sha256:05b4616e0702ef2729327705d54ad6b50ea70b271c4b730fabd2320789fb7b02
+    init: true
+    stop_grace_period: 45s
+    networks: [factory]
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - kafka-secrets:/etc/kafka/secrets
+      - kafka-config:/mnt/shared/config
+    environment:
+      TZ: UTC
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_DEFAULT_REPLICATION_FACTOR: "1"
+      KAFKA_MIN_INSYNC_REPLICAS: "1"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms512m -Xmx512m}
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 20s
+      timeout: 12s
+      retries: 5
+      start_period: 35s
+
+  kafka-init:
+    <<: *producer-image
+    profiles: [kafka]
+    entrypoint: ["python3", "-m", "producer.kafka_init"]
+    command: []
+    restart: "no"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS-kafka:9092}
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  postgres:
+    image: docker.io/library/postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
+    stop_grace_period: 30s
+    networks: [factory]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      TZ: UTC
+      POSTGRES_DB: ${POSTGRES_DB:-smart_factory}
+      POSTGRES_USER: ${POSTGRES_USER:-smart_factory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "PGCONNECT_TIMEOUT=3 PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h postgres -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -XAt -v ON_ERROR_STOP=1 -c 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  database-init:
+    <<: *database
+    environment:
+      <<: *database-env
+      POSTGRES_READER_USER: ${POSTGRES_READER_USER:-}
+      POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  database-retention:
+    <<: *database
+    command: ["retention"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      database-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  jobmanager:
+    <<: *flink
+    networks: [factory, interfaces]
+    build:
+      context: .
+      dockerfile: processor/Dockerfile
+    command: ["jobmanager"]
+    environment:
+      <<: [*flink-env, *postgres-connection]
+      POSTGRES_USER: ${POSTGRES_WRITER_USER:-${POSTGRES_USER:-smart_factory}}
+      POSTGRES_PASSWORD: ${POSTGRES_WRITER_PASSWORD:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}
+      JDBC_BATCH_SIZE: ${JDBC_BATCH_SIZE:-500}
+      JDBC_BATCH_INTERVAL_MS: ${JDBC_BATCH_INTERVAL_MS:-500}
+      JDBC_MAX_RETRIES: ${JDBC_MAX_RETRIES:-3}
+      JDBC_SOCKET_TIMEOUT_SECONDS: ${JDBC_SOCKET_TIMEOUT_SECONDS:-10}
+    ports:
+      - "127.0.0.1:${FLINK_UI_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "python3", "/opt/flink/probes/flink_health.py", "jobmanager"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+      start_period: 20s
+
+  taskmanager:
+    <<: *flink
+    pull_policy: never
+    command: ["taskmanager"]
+    scale: ${FLINK_TASKMANAGERS:-1}
+    environment: *flink-env
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "python3", "/opt/flink/probes/flink_health.py", "taskmanager"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+      start_period: 25s
+
+  producer:
+    <<: *simulator
+    profiles: [tooling]
+
+  kafka-producer:
+    <<: *simulator
+    profiles: [kafka]
+    command: ["--sink", "kafka"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
+  backend:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    init: true
+    stop_grace_period: 15s
+    networks: [factory, interfaces]
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-smart_factory}
+      POSTGRES_READER_USER: ${POSTGRES_READER_USER:-}
+      POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:-}
+      POSTGRES_CONNECT_TIMEOUT_SECONDS: ${POSTGRES_CONNECT_TIMEOUT_SECONDS:-3}
+      POSTGRES_POOL_MIN_SIZE: ${POSTGRES_POOL_MIN_SIZE:-1}
+      POSTGRES_POOL_MAX_SIZE: ${POSTGRES_POOL_MAX_SIZE:-8}
+      POSTGRES_POOL_TIMEOUT_SECONDS: ${POSTGRES_POOL_TIMEOUT_SECONDS:-2}
+      POSTGRES_STATEMENT_TIMEOUT_MS: ${POSTGRES_STATEMENT_TIMEOUT_MS:-2500}
+      FLINK_REST_URL: ${FLINK_REST_URL:-http://jobmanager:8081}
+      FLINK_REST_TIMEOUT_SECONDS: ${FLINK_REST_TIMEOUT_SECONDS:-2}
+      BACKEND_METRICS_POLL_SECONDS: ${BACKEND_METRICS_POLL_SECONDS:-5}
+      BACKEND_METRICS_STALE_SECONDS: ${BACKEND_METRICS_STALE_SECONDS:-15}
+      BACKEND_METRICS_MAX_AGE_SECONDS: ${BACKEND_METRICS_MAX_AGE_SECONDS:-60}
+      BACKEND_EQUIPMENT_ACTIVITY_SECONDS: ${BACKEND_EQUIPMENT_ACTIVITY_SECONDS:-30}
+      BACKEND_LATENCY_WINDOW_SECONDS: ${BACKEND_LATENCY_WINDOW_SECONDS:-60}
+      BACKEND_LOG_LEVEL: ${BACKEND_LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  dashboard:
+    profiles: [apps]
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    init: true
+    stop_grace_period: 15s
+    networks: [interfaces]
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://backend:8000}
+      API_TIMEOUT_SECONDS: ${API_TIMEOUT_SECONDS:-4}
+      DASHBOARD_REFRESH_INTERVAL_SECONDS: ${DASHBOARD_REFRESH_INTERVAL_SECONDS:-5}
+      DASHBOARD_MAX_PAGES: ${DASHBOARD_MAX_PAGES:-5}
+      DASHBOARD_MAX_ROWS: ${DASHBOARD_MAX_ROWS:-500}
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  factory:
+    internal: true
+  interfaces: {}
+
+volumes:
+  kafka-data:
+  kafka-secrets:
+  kafka-config:
+  postgres-data:
+  flink-state:

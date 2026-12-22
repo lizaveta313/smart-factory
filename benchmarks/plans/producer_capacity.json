@@ -1,0 +1,22 @@
+{
+  "screening": {
+    "rates": [
+      100,
+      500,
+      1000,
+      2000,
+      5000,
+      10000
+    ],
+    "warmup_seconds": 10,
+    "measurement_seconds": 30,
+    "diagnostics": true
+  },
+  "confirmation": {
+    "warmup_seconds": 10,
+    "measurement_seconds": 60,
+    "edge_rule": "First B target above 1000 that misses 99%; use 10000 if none miss. If the selected target cannot pass safety or retention preflight, use the preceding safe rate.",
+    "overhead_rule": "Compare back-to-back B at 1000 with diagnostics off/on, same limits/parameters. Delta above 0.5 percentage point in achieved rate or 5 CPU percentage points calls for cautious quantitative attribution."
+  },
+  "a1_records_per_attempt": 300000
+}

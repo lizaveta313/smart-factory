@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sensor Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "device_id", "device_type", "event_time", "published_at", "readings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "event_id": {"type": "string", "format": "uuid"},
+    "device_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+    "device_type": {
+      "enum": ["electric_motor", "hydraulic_pump", "compressor", "conveyor", "industrial_cooling_system"]
+    },
+    "event_time": {"$ref": "#/$defs/utc_ms"},
+    "published_at": {"$ref": "#/$defs/utc_ms"},
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "temperature_c": {"type": "number", "minimum": -100, "maximum": 300},
+        "vibration_mm_s": {"type": "number", "minimum": 0, "maximum": 100},
+        "pressure_bar": {"type": "number", "minimum": 0, "maximum": 500},
+        "humidity_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "power_kw": {"type": "number", "minimum": 0, "maximum": 500}
+      }
+    }
+  },
+  "$defs": {
+    "utc_ms": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$"
+    }
+  }
+}

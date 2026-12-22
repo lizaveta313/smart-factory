@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests/unit", "tests/integration"]
+pythonpath = ["."]
+markers = [
+    "compose: requires Docker Compose CLI (no daemon)",
+    "docker: requires Docker daemon and starts isolated services or tooling",
+]

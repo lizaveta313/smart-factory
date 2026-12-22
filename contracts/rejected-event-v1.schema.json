@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rejected Sensor Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "topic", "partition", "offset", "reason", "detail", "event_id", "device_id", "payload_base64", "payload_size_bytes", "truncated"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "topic": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{1,249}$", "not": {"enum": [".", ".."]}},
+    "partition": {"type": "integer", "minimum": 0},
+    "offset": {"type": "integer", "minimum": 0},
+    "reason": {
+      "enum": ["invalid_encoding", "invalid_json", "invalid_schema", "unsupported_schema_version", "key_mismatch", "unknown_device", "invalid_profile", "invalid_timestamp", "too_late"]
+    },
+    "detail": {"type": "string", "maxLength": 256},
+    "event_id": {"type": ["string", "null"], "format": "uuid"},
+    "device_id": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+    "payload_base64": {"type": ["string", "null"], "contentEncoding": "base64", "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "maxLength": 5464},
+    "payload_size_bytes": {"type": "integer", "minimum": 0},
+    "truncated": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"payload_base64": {"type": "null"}}},
+      "then": {"properties": {"payload_size_bytes": {"const": 0}, "truncated": {"const": false}}}
+    },
+    {
+      "if": {"properties": {"truncated": {"const": true}}},
+      "then": {"properties": {"payload_base64": {"type": "string", "minLength": 5464}, "payload_size_bytes": {"minimum": 4097}}},
+      "else": {"properties": {"payload_size_bytes": {"maximum": 4096}}}
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="664" viewBox="0 0 880 664" role="img" aria-labelledby="title description">
+  <title id="title">Поток обработки телеметрии Smart Factory</title>
+  <desc id="description">Симулятор отправляет телеметрию в Kafka. Flink валидирует её, обрабатывает по ключу и пишет результаты в PostgreSQL, а отклонения в Kafka DLQ. FastAPI читает PostgreSQL, отдельно опрашивает Flink REST и отдаёт данные Streamlit. Снимки состояния Flink сохраняются на общем томе.</desc>
+  <rect x="1" y="1" width="878" height="662" rx="14" fill="#fff" stroke="#bcc9d6"/>
+  <rect x="264" y="172" width="352" height="207" rx="12" fill="#f3f8fc" stroke="#8caec5"/>
+  <g fill="#fff" stroke="#8caec5">
+    <rect x="292" y="22" width="296" height="50" rx="8"/>
+    <rect x="292" y="98" width="296" height="50" rx="8"/>
+    <rect x="292" y="206" width="296" height="50" rx="8"/>
+    <rect x="292" y="290" width="296" height="73" rx="8"/>
+    <rect x="292" y="409" width="296" height="50" rx="8"/>
+    <rect x="292" y="485" width="296" height="50" rx="8"/>
+    <rect x="292" y="561" width="296" height="50" rx="8"/>
+    <rect x="18" y="250" width="211" height="59" rx="8" fill="#fff7eb" stroke="#c1955c"/>
+  </g>
+  <g fill="#faf6ff" stroke="#b09cc6">
+    <rect x="660" y="203" width="194" height="61" rx="8"/>
+    <rect x="660" y="292" width="194" height="61" rx="8"/>
+  </g>
+
+  <g fill="none" stroke="#17618b" stroke-width="2.2">
+    <path d="M440 72 V98"/>
+    <path d="M440 148 V172"/>
+    <path d="M440 256 V290"/>
+    <path d="M292 231 H247 V264 H229"/>
+    <path d="M292 326 H247 V295 H229"/>
+    <path d="M440 363 V409"/>
+    <path d="M440 459 V485"/>
+    <path d="M440 535 V561"/>
+  </g>
+  <g fill="none" stroke="#69429a" stroke-width="2.2" stroke-dasharray="5 4">
+    <path d="M616 235 H660"/>
+    <path d="M616 323 H660"/>
+    <path d="M588 510 H637 V371 H757 V353"/>
+  </g>
+
+  <g fill="#17618b">
+    <polygon points="440,98 436,90 444,90"/>
+    <polygon points="440,172 436,164 444,164"/>
+    <polygon points="440,290 436,282 444,282"/>
+    <polygon points="440,409 436,401 444,401"/>
+    <polygon points="440,485 436,477 444,477"/>
+    <polygon points="440,561 436,553 444,553"/>
+    <polygon points="229,264 237,260 237,268"/>
+    <polygon points="229,295 237,291 237,299"/>
+    <polygon points="68,639 60,635 60,643"/>
+  </g>
+  <g fill="#69429a">
+    <polygon points="616,235 624,231 624,239"/>
+    <polygon points="660,235 652,231 652,239"/>
+    <polygon points="660,323 652,319 652,327"/>
+    <polygon points="757,353 753,361 761,361"/>
+    <polygon points="334,639 326,635 326,643"/>
+  </g>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#163048">
+    <g font-size="17" font-weight="650">
+      <text x="440" y="43">IoT Simulator</text>
+      <text x="440" y="119">Apache Kafka</text>
+      <text x="440" y="196">Apache Flink / PyFlink</text>
+      <text x="440" y="227">Kafka Source и валидация</text>
+      <text x="440" y="312">Keyed state по device_id</text>
+      <text x="440" y="430">PostgreSQL</text>
+      <text x="440" y="506">FastAPI</text>
+      <text x="440" y="582">Streamlit Dashboard</text>
+      <text x="123" y="274">Kafka DLQ</text>
+      <text x="757" y="227">Том flink-state</text>
+      <text x="757" y="316">JobManager REST</text>
+    </g>
+    <g font-size="14">
+      <text x="440" y="62">Синтетическая телеметрия</text>
+      <text x="440" y="138">sensor-events</text>
+      <text x="440" y="246">Схема, каталог и время</text>
+      <text x="440" y="334">Дедупликация, окна 10 с и 60 с</text>
+      <text x="440" y="353">Аномалии по порогам</text>
+      <text x="440" y="449">Latest, агрегаты и аномалии</text>
+      <text x="440" y="525">API чтения и сбор метрик</text>
+      <text x="440" y="601">Четыре страницы мониторинга</text>
+      <text x="123" y="295">sensor-events-rejected</text>
+      <text x="757" y="249">Checkpoints и savepoints</text>
+      <text x="757" y="338">Job, метрики, slots</text>
+    </g>
+    <g font-size="13" text-anchor="start" fill="#244861">
+      <text x="452" y="90">JSON v1 / device_id</text>
+      <text x="452" y="276">Event time / watermark</text>
+      <text x="159" y="223">invalid</text>
+      <text x="159" y="341">too_late</text>
+      <text x="452" y="398">JDBC</text>
+      <text x="452" y="477">SQL / роль чтения</text>
+      <text x="452" y="553">HTTP / REST JSON</text>
+    </g>
+    <g font-size="13" fill="#624086">
+      <text x="757" y="391">Опрос Flink REST</text>
+    </g>
+    <g font-size="14" text-anchor="start">
+      <path d="M28 639 H68" stroke="#17618b" stroke-width="2.2"/>
+      <text x="82" y="644">Телеметрия и результаты</text>
+      <path d="M294 639 H334" stroke="#69429a" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <text x="348" y="644">Состояние и служебные связи</text>
+    </g>
+  </g>
+</svg>

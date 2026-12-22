@@ -1,0 +1,32 @@
+name: Flink recovery and rescaling
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUN_FLINK_RECOVERY_DOCKER_TESTS: "1"
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.11.18"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tests/requirements.lock
+      - name: Verify Flink recovery in isolated projects
+        env:
+          FLINK_RECOVERY_ARTIFACT_DIR: ${{ runner.temp }}/flink-recovery
+        run: python -m pytest -v -s tests/integration/test_flink_recovery.py
+      - name: Preserve recovery diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: flink-recovery
+          path: ${{ runner.temp }}/flink-recovery

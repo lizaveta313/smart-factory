@@ -1,0 +1,6 @@
+-r ../producer/requirements.in
+-r ../backend/requirements.in
+-r ../dashboard/requirements.in
+-r ../database/requirements.in
+pytest==9.0.2
+jsonschema==4.26.0

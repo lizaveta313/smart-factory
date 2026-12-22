@@ -1,0 +1,4 @@
+streamlit==1.55.0
+plotly==6.6.0
+httpx==0.28.1
+pydantic==2.12.5
